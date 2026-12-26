@@ -1,0 +1,4 @@
+target/
+data/
+# The Linux build. The Windows one is kept, so nobody needs to install Rust.
+bin/trustlc-witness

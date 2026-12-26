@@ -1,0 +1,32 @@
+[package]
+name = "trustlc-witness"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Checks the courier's public record with TLSNotary, for TrustLC attestors."
+
+# Exact versions on purpose: TLSNotary changes often and a proof only works
+# between two programs built from the same release.
+[dependencies]
+tlsn = { git = "https://github.com/tlsnotary/tlsn", tag = "v0.1.0-beta.1", features = ["mozilla-certs"] }
+anyhow = "1"
+axum = "0.8"
+clap = { version = "4.5", features = ["derive", "env"] }
+futures = "0.3"
+hex = "0.4"
+http-body-util = "0.1"
+httparse = "1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "io-util", "signal", "sync"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-util = { version = "0.7", features = ["compat"] }
+tower-http = { version = "0.6", features = ["cors"] }
+
+[profile.release]
+strip = true
+lto = "thin"

@@ -17,8 +17,8 @@ dist/
 .gas-snapshot
 snapshots/
 
-# Portal runtime state (regenerate with: npm run seed)
-**/data/consignments.json
+# Courier records on this computer
+courier/data/
 
 # Logs
 *.log

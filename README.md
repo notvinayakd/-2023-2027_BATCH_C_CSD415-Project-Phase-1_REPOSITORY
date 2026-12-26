@@ -39,8 +39,10 @@ No notary, no oracle operator, and no party who can both lie and profit from it.
 | Path | What it is |
 |---|---|
 | `contracts/` | Solidity escrow contract and its test suite (Hardhat 3, Solidity, Mocha + ethers). Note the `contracts/contracts/` nesting — that is Hardhat's own convention for `.sol` sources. |
-| `portal/` | Mock customs portal — the National Trade Documentation Gateway (NTG/CTCCS). Node.js + Express. This is the real-world data source attestations are proven against. |
-| `frontend/` | The dApp (React 19 + Vite + ethers 6). The wallet is the identity; roles are derived per escrow, and the contract enforces every permission. |
+| `courier/` | DemoShip Courier, a mock courier website and staff phone app. Node.js + Express + Postgres. It replaces the mock customs portal, which is kept in git under the tag `customs-portal`. |
+| `app/` | The new escrow app (React 19 + Vite + ethers 6) for `TradeEscrow.sol`: secret card in the package, documents checked by attestors, disputes. Includes the file server for documents and photos. See `app/README.md`. |
+| `zktls/` | The checker each attestor runs (Rust, TLSNotary). It proves what the courier's page said before a delivery vote. See `zktls/README.md`. |
+| `frontend/` | The first dApp, for `Escrow.sol` (React 19 + Vite + ethers 6). The wallet is the identity; roles are derived per escrow, and the contract enforces every permission. |
 | `docs/` | Project knowledge base, team roadmap, interactive prototype, and portal screenshots. |
 
 ## Stack
@@ -50,25 +52,24 @@ No notary, no oracle operator, and no party who can both lie and profit from it.
 | Chain | Polygon Amoy testnet |
 | Contracts | Solidity, Hardhat 3 |
 | zkTLS | TLSNotary |
-| Portal | Node.js 24, Express 5 |
+| Courier | Node.js 22 or later, Express 5, Postgres (Neon) |
 | Frontend | React 19, Vite, ethers 6 |
 
 ---
 
 ## Running it
 
-### Mock customs portal
+### Mock courier
 
 ```
-cd portal
+cd courier
 npm install
-npm run seed
 npm start
 ```
 
-Serves on `http://localhost:3000`. `npm test` runs the suite.
-The record contract and lifecycle rules are specified in `portal/PORTAL_SPEC.md` — that
-spec is frozen, because changing a field name or key order breaks every attestation.
+Opens on `http://localhost:4000`. `npm test` runs the tests. Accounts, hosting and the
+phone app are covered in `courier/README.md`, and the public record in
+`courier/COURIER_SPEC.md`.
 
 ### Contracts
 
@@ -80,7 +81,20 @@ npx hardhat test
 
 Requires Node.js 22.13 or later, and `git` on PATH.
 
-### Frontend (local demo)
+### The whole system
+
+Run `npm install` once in `contracts`, `courier` and `app`. Then:
+
+```
+cd app
+npm start
+```
+
+Starts the local chain, the courier website, the zkTLS checker, the file server and the app,
+adds sample escrows and opens `http://localhost:5173`. MetaMask setup, a full run and the steps
+to put it online are in `app/README.md`.
+
+### First frontend (older contract)
 
 Use separate terminals.
 
@@ -116,8 +130,9 @@ node scripts/skip-time.mjs 2d     # also accepts minutes (90) or hours (3h)
 |---|---|---|
 | 0 | Proposal, literature review | Complete |
 | 1 | Escrow contract (staking, slashing, disputes, backstops) | Built and tested; testnet deploy pending |
-| 2 | Mock customs portal | Complete — not yet deployed |
-| 3 | zkTLS attestation layer | Not started |
+| 2 | Mock courier (replaces the customs portal) | Built and tested, not yet deployed. The contract and frontend still use the customs status codes and are updated next |
+| 2b | New escrow contract with the secret card, and its app | Built and tested locally, connected to the courier website. Testnet deploy pending |
+| 3 | zkTLS attestation layer | Built with TLSNotary and tested locally against the courier website |
 | 4 | Frontend | Working local build (propose, list, notifications, disconnect); full manual test pass pending |
 
 ## Team
